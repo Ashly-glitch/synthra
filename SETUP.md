@@ -23,7 +23,7 @@ You create the accounts yourself. Never paste a password or secret key into a ch
 
 1. Go to **supabase.com** and sign up. Create a **New project** named `synthra`. Save the database password somewhere safe.
 2. In the project, open **SQL Editor**, click **New query**, paste everything in `supabase/schema.sql`, and click **Run**.
-3. Open **Authentication > Sign In / Providers > Email**. Make sure **Email** is on. Keep **Confirm email** on, so people must click a link in their email.
+3. Open **Authentication > Sign In / Providers > Email**. Make sure **Email** is on. Turn **Confirm email** off while it's just friends, because Supabase's free email only sends a couple of messages an hour. Before a wide launch, add your own email sender (SMTP) and turn it back on.
 
 ## 2. Connect the website to Supabase
 
@@ -48,7 +48,7 @@ The key lives only in Supabase. The website never sees it.
 4. After a minute your site is live at `https://YOUR-GITHUB-NAME.github.io/synthra/`.
 5. Back in Supabase, open **Authentication > URL Configuration**. Set **Site URL** to that address and add it under **Redirect URLs** too. This makes the confirm-email and reset-password links come back to your site.
 
-Now try it: open your site, click **Sign up**, confirm your email, log in, and chat.
+Now try it: open your site, click **Sign up**, fill in the form, and chat.
 
 **Make yourself unlimited:** in Supabase **SQL Editor**, run this line with your own email:
 
@@ -75,6 +75,7 @@ The apps aren't signed by Apple or Microsoft. The first time, Mac users have to 
 
 ### Synthra Code and the built-in browser
 
+- **Photos** need one extra database step: run `supabase/photos.sql` in the Supabase SQL Editor, then deploy the new `supabase/functions/chat/index.ts`, then upload the new website, in that order.
 - **Synthra Code** needs one extra database step: run `supabase/code-mode.sql` in the Supabase SQL Editor, then deploy the new `supabase/functions/chat/index.ts`. Do both before uploading the new website. Until the SQL is run, the website hides the Synthra Code button.
 - **The browser** is in the Mac app (`mac/Browser.swift`, rebuild with `mac/build.sh https://YOUR-WEBSITE/#chat`) and the Windows app (`desktop/`), version 1.1.0 and newer.
 
