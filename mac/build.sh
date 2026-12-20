@@ -5,14 +5,14 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 URL="${1:-}"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.1.0}"
 OUT=dist; APP="$OUT/Synthra.app"; TMP="$(mktemp -d)"
 rm -rf "$OUT"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 echo "• Compiling…"
-swiftc -O -target arm64-apple-macos12 Synthra.swift -o "$TMP/arm64"
+swiftc -O -target arm64-apple-macos12 -parse-as-library Synthra.swift Browser.swift -o "$TMP/arm64"
 # Intel Macs too (macOS 13 and newer).
-if swiftc -O -target x86_64-apple-macos13 Synthra.swift -o "$TMP/x86_64" 2>/dev/null; then
+if swiftc -O -target x86_64-apple-macos13 -parse-as-library Synthra.swift Browser.swift -o "$TMP/x86_64" 2>/dev/null; then
   lipo -create "$TMP/arm64" "$TMP/x86_64" -output "$APP/Contents/MacOS/Synthra"; echo "  (Apple silicon + Intel)"
 else
   cp "$TMP/arm64" "$APP/Contents/MacOS/Synthra"; echo "  (Apple silicon Macs: M1 and newer)"
@@ -48,6 +48,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersionByArchitecture</key><dict><key>arm64</key><string>12.0</string><key>x86_64</key><string>13.0</string></dict>
   <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
   <key>NSHighResolutionCapable</key><true/>
+  <key>NSAppTransportSecurity</key><dict><key>NSAllowsArbitraryLoadsInWebContent</key><true/></dict>
   <key>NSHumanReadableCopyright</key><string>© Synthra</string>
   $URLKEY
 </dict></plist>

@@ -4,11 +4,13 @@
 import Cocoa
 import WebKit
 
-final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, NSWindowDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, NSWindowDelegate, NSSplitViewDelegate {
     var window: NSWindow!
     var web: WKWebView!
     var home: URL!
     var siteOrigin: String?
+    let split = NSSplitView()
+    var browser: BrowserPane!
 
     func applicationDidFinishLaunching(_ note: Notification) {
         buildMenu()
@@ -16,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()          // keeps you logged in between launches
+        config.userContentController.add(self, name: "synthraBrowser")   // the chat's Browser button
         web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
         web.uiDelegate = self
@@ -36,12 +39,80 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         window.backgroundColor = NSColor(red: 0.016, green: 0.016, blue: 0.04, alpha: 1)
         window.titlebarAppearsTransparent = true
         window.minSize = NSSize(width: 420, height: 520)
-        window.contentView = web
+        browser = BrowserPane(frame: .zero)
+        browser.onClose = { [weak self] in self?.showBrowser(false) }
+        browser.onAsk = { [weak self] in self?.ask(about: $0) }
+        split.isVertical = true; split.dividerStyle = .thin; split.delegate = self
+        split.frame = NSRect(x: 0, y: 0, width: 1180, height: 800)
+        split.addArrangedSubview(web)
+        window.contentView = split
         window.delegate = self
         window.setFrameAutosaveName("SynthraMain")
         if !window.setFrameUsingName("SynthraMain") { window.center() }
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    // MARK: Browser beside the chat
+    var browserOpen: Bool { browser?.superview != nil }
+    func showBrowser(_ on: Bool) {
+        guard browser != nil, on != browserOpen else { return }
+        if on {
+            let room = window.screen?.visibleFrame.width ?? 1400
+            if window.frame.width < 1000 && !window.styleMask.contains(.fullScreen) {   // make space for both
+                var f = window.frame; f.size.width = min(1180, room)
+                if let s = window.screen?.visibleFrame { f.origin.x = max(s.minX, min(f.origin.x, s.maxX - f.width)) }
+                window.setFrame(f, display: true)
+            }
+            split.addArrangedSubview(browser)
+            split.setPosition(split.bounds.width * 0.42, ofDividerAt: 0)
+            window.minSize = NSSize(width: 760, height: 520)
+            if browser.tabs.isEmpty { browser.newTab() }
+        } else {
+            browser.removeFromSuperview()
+            window.minSize = NSSize(width: 420, height: 520)
+            window.makeFirstResponder(web)
+        }
+        split.adjustSubviews()
+    }
+    func openInBrowser(_ url: URL) { showBrowser(true); browser.openLink(url) }
+    func splitView(_ s: NSSplitView, constrainMinCoordinate c: CGFloat, ofSubviewAt i: Int) -> CGFloat { 340 }
+    func splitView(_ s: NSSplitView, constrainMaxCoordinate c: CGFloat, ofSubviewAt i: Int) -> CGFloat { s.bounds.width - 380 }
+
+    // Only Synthra's own page may use the Browser button, not code previews or other frames.
+    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+        guard m.name == "synthraBrowser", m.frameInfo.isMainFrame, isHome(m.frameInfo.request.url), m.body as? String == "toggle" else { return }
+        showBrowser(!browserOpen)
+    }
+    func isHome(_ url: URL?) -> Bool {
+        guard let url else { return false }
+        if let siteOrigin { return url.scheme == "https" && url.host == siteOrigin }
+        return url.isFileURL
+    }
+    func ask(about p: SharedPage) {
+        guard isHome(web.url) else { return }
+        web.callAsyncJavaScript("return window.synthraAttachPage ? window.synthraAttachPage({title, url, text}) : 'old'",
+                                arguments: ["title": p.title, "url": p.url, "text": p.text], in: nil, in: .page) { [weak self] r in
+            guard let self else { return }
+            switch (try? r.get()) as? String {
+            case "ok": self.window.makeFirstResponder(self.web)
+            case "login": self.browser.alert("Log in to Synthra first", "Then press Ask Synthra again.")
+            case "limit": self.browser.alert("You've reached a Synthra limit", "Start a new chat if you have one left, or try again tomorrow.")
+            default: self.browser.alert("Synthra isn't ready yet", "Press ⌘R in the chat, then try again.")
+            }
+        }
+    }
+    @objc func toggleBrowser(_ s: Any?) { showBrowser(!browserOpen) }
+    @objc func newBrowserTab(_ s: Any?) { if browserOpen { browser.newTab() } else { showBrowser(true); browser?.focusAddress() } }
+    @objc func openLocation(_ s: Any?) { showBrowser(true); browser?.focusAddress() }
+    @objc func askPage(_ s: Any?) { if browserOpen { browser.askAboutPage(s) } }
+    // True when you're working in the browser side, so ⌘W and ⌘R act on it.
+    var inBrowser: Bool {
+        guard browserOpen, window.isKeyWindow, let v = window.firstResponder as? NSView else { return false }
+        return v.isDescendant(of: browser)
+    }
+    @objc func closeTabOrWindow(_ s: Any?) {
+        if inBrowser { browser.closeTab(browser.current) } else { NSApp.keyWindow?.performClose(s) }
     }
 
     // Opened from the installer window or Downloads? Offer to install into Applications in one click.
@@ -103,7 +174,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         }
     }
 
-    // Links to other websites open in your normal browser.
+    // Links to other websites open in Synthra's browser.
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { return decisionHandler(.cancel) }
@@ -112,14 +183,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         if inside || action.targetFrame?.isMainFrame == false {
             decisionHandler(.allow)
         } else {
-            if url.scheme == "https" || url.scheme == "http" || url.scheme == "mailto" { NSWorkspace.shared.open(url) }
+            route(url)
             decisionHandler(.cancel)
         }
+    }
+    func route(_ url: URL) {
+        if url.scheme == "https" || url.scheme == "http" { openInBrowser(url) }
+        else if url.scheme == "mailto" { NSWorkspace.shared.open(url) }
     }
     // target="_blank" links also go to the browser.
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if let url = action.request.url { NSWorkspace.shared.open(url) }
+        if let url = action.request.url { route(url) }
         return nil
     }
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
@@ -142,7 +217,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         web.loadHTMLString(html, baseURL: nil)
     }
 
-    @objc func reloadHome(_ sender: Any?) { if web != nil { loadHome() } }
+    @objc func reloadHome(_ sender: Any?) { if inBrowser { browser.reloadPage(sender) } else if web != nil { loadHome() } }
     @objc func newChat(_ sender: Any?) { web?.evaluateJavaScript("document.getElementById('new-chat') && document.getElementById('new-chat').click()") }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -168,20 +243,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             .separator(),
             item("Quit Synthra", #selector(NSApplication.terminate(_:)), "q"),
         ])
-        add("File", [item("New Chat", #selector(newChat(_:)), "n"), item("Close Window", #selector(NSWindow.performClose(_:)), "w")])
+        add("File", [item("New Chat", #selector(newChat(_:)), "n"), item("New Browser Tab", #selector(newBrowserTab(_:)), "t"), item("Close", #selector(closeTabOrWindow(_:)), "w")])
         add("Edit", [
             item("Undo", Selector(("undo:")), "z"), item("Redo", Selector(("redo:")), "z", [.command, .shift]), .separator(),
             item("Cut", #selector(NSText.cut(_:)), "x"), item("Copy", #selector(NSText.copy(_:)), "c"),
             item("Paste", #selector(NSText.paste(_:)), "v"), item("Select All", #selector(NSText.selectAll(_:)), "a"),
         ])
         add("View", [item("Reload", #selector(reloadHome(_:)), "r"), item("Enter Full Screen", #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control])])
+        add("Browser", [
+            item("Show or Hide Browser", #selector(toggleBrowser(_:)), "b", [.command, .shift]),
+            item("Go to Address…", #selector(openLocation(_:)), "l"),
+            item("Ask Synthra About This Page", #selector(askPage(_:)), "a", [.command, .shift]),
+        ])
         add("Window", [item("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m"), item("Zoom", #selector(NSWindow.performZoom(_:)), "")])
         NSApp.mainMenu = main
     }
 }
 
-let app = NSApplication.shared
-let delegate = AppDelegate()
-app.delegate = delegate
-app.setActivationPolicy(.regular)
-app.run()
+@main
+struct Main {
+    static let delegate = AppDelegate()
+    static func main() {
+        let app = NSApplication.shared
+        app.delegate = delegate
+        app.setActivationPolicy(.regular)
+        app.run()
+    }
+}
