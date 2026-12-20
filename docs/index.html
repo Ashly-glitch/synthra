@@ -156,7 +156,7 @@
 
 
   /* ===== Chat app ===== */
-  .app { position: fixed; inset: 0; z-index: 40; display: none; background: rgba(4,4,10,.95); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .app { position: fixed; inset: 0; z-index: 40; display: none; background: rgb(4,4,10); }
   .app.open { display: grid; grid-template-columns: 280px minmax(0,1fr); }
   .side { border-right: 1px solid var(--edge); background: rgba(8,8,20,.9); display: flex; flex-direction: column; padding: 18px; gap: 14px; min-height: 0; }
   .side .logo { padding: 4px 4px 8px; }
@@ -715,6 +715,8 @@
     }));
   }
   function draw() {
+    if (!reduce) requestAnimationFrame(draw);
+    if (document.getElementById('app').classList.contains('open')) return;   // hidden behind the chat: don't waste power
     x.clearRect(0, 0, W, H);
     for (const s of stars) {
       s.a += s.s; const o = .35 + Math.abs(Math.sin(s.a)) * .65;
@@ -722,7 +724,6 @@
       x.fillStyle = `rgba(225,222,255,${o})`; x.fill();
       if (!reduce) { s.y -= s.v; if (s.y < 0) { s.y = H; s.x = Math.random() * W; } }
     }
-    if (!reduce) requestAnimationFrame(draw);
   }
   addEventListener('resize', size); size(); draw();
 
@@ -759,7 +760,7 @@
   const $ = id => document.getElementById(id);
   const configured = CFG.SUPABASE_URL && !/YOUR-PROJECT/.test(CFG.SUPABASE_URL) && CFG.SUPABASE_ANON_KEY && !/YOUR-ANON/.test(CFG.SUPABASE_ANON_KEY);
   const sb = configured && window.supabase ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
-  const FN_URL = configured ? CFG.SUPABASE_URL.replace(/\/$/, '') + '/functions/v1/chat' : '';
+  const FN_URL = configured ? CFG.SUPABASE_URL.replace(/\/$/, '') + '/functions/v1/chat' + (CFG.SUPABASE_REGION ? '?forceFunctionRegion=' + encodeURIComponent(CFG.SUPABASE_REGION) : '') : '';
   const IN_DESKTOP_APP = /SynthraDesktop/.test(navigator.userAgent);
   const REPO = CFG.GITHUB_REPO && !/YOUR-GITHUB/.test(CFG.GITHUB_REPO) ? CFG.GITHUB_REPO : '';
   const DOWNLOADS = {
@@ -1126,7 +1127,7 @@
     body.innerHTML = '<span class="cursor"></span>';
     toBottom();
     ctrl = new AbortController();
-    let answer = '', err = '', ok = false;
+    let answer = '', err = '', ok = false, painting = false;
     try {
       const res = await fetch(FN_URL, {
         method: 'POST', signal: ctrl.signal,
@@ -1147,8 +1148,15 @@
           const { value, done } = await reader.read();
           if (done) break;
           answer += dec.decode(value, { stream: true });
-          body.innerHTML = md(answer) + '<span class="cursor"></span>';
-          follow();
+          if (!painting) {   // draw at most once per frame, however fast the words arrive
+            painting = true;
+            requestAnimationFrame(() => {
+              painting = false;
+              if (!busy || !body.isConnected) return;
+              body.innerHTML = md(answer) + '<span class="cursor"></span>';
+              follow();
+            });
+          }
         }
       }
     } catch (e) {
@@ -1291,8 +1299,7 @@
     profile = data || { first_name: meta.first_name || '', last_name: meta.last_name || '', email: session.user.email || '', plan: 'free' };
   }
   async function afterSignIn() {
-    await loadProfile(); updateNav();
-    await Promise.all([loadChats(), loadUsage()]);
+    await Promise.all([loadProfile(), loadChats(), loadUsage()]); updateNav();
     if (authM.classList.contains('open') && !npForm.hidden) return;
     closeAuth();
     if (goChatAfter || location.hash === '#chat') { goChatAfter = false; location.hash = 'chat'; route(); }
@@ -1353,7 +1360,7 @@
     });
     sb.auth.getSession().then(async ({ data }) => {
       session = data.session;
-      if (loggedIn()) { await loadProfile(); await Promise.all([loadChats(), loadUsage()]); }
+      if (loggedIn()) await Promise.all([loadProfile(), loadChats(), loadUsage()]);
       ready = true; updateNav(); route();
     });
   } else { ready = true; updateNav(); }

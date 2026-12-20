@@ -4,6 +4,9 @@ window.SYNTHRA_CONFIG = {
   SUPABASE_URL: 'https://afpammfaqmsdzohxrswh.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_WnqdJFeKn1jAoPPNauVetA_h9X_krR6',
 
+  // Where the Supabase project lives. The chat runs there too, right next to the database, so answers start sooner.
+  SUPABASE_REGION: 'eu-west-1',
+
   // Your website's address once it's online (step 4), e.g. 'https://you.github.io/synthra/'
   SITE_URL: 'https://ashly-glitch.github.io/synthra/',
 
