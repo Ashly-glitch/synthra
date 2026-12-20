@@ -52,7 +52,15 @@ jobs:
         if: always()
         run: |
           foreach ($f in 'test-results.txt', 'install-results.txt') { if (Test-Path $f) { $t = (Get-Content $f -Raw) -replace '%', '%25' -replace "`r", '' -replace "`n", '%0A'; "::notice title=$f::$t" } }
-          foreach ($f in 'bar.jpg', 'chat.jpg', 'screen.jpg') { if (Test-Path $f) { "::notice title=$f::" + [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\$f")) } }
+      - name: Picture of the browser bar
+        if: always()
+        run: ./show-picture.ps1 bar.jpg
+      - name: Picture of the chat
+        if: always()
+        run: ./show-picture.ps1 chat.jpg
+      - name: Picture of the installed app
+        if: always()
+        run: ./show-picture.ps1 screen.jpg
       - name: Publish
         if: ${{ inputs.publish }}
         env:
