@@ -73,6 +73,11 @@ update public.profiles set plan = 'owner' where email = 'you@example.com';
 
 The apps aren't signed by Apple or Microsoft. The first time, Mac users have to allow Synthra in **System Settings > Privacy & Security > Open Anyway**, and Windows users click **More info > Run anyway**. The install window on the website explains this. An Apple Developer account ($99 a year, 18+ or a parent) removes the Mac step.
 
+### Synthra Code and the built-in browser
+
+- **Synthra Code** needs one extra database step: run `supabase/code-mode.sql` in the Supabase SQL Editor, then deploy the new `supabase/functions/chat/index.ts`. Do both before uploading the new website. Until the SQL is run, the website hides the Synthra Code button.
+- **The browser** is only in the Mac app (`mac/Browser.swift`), version 1.1.0 and newer. Rebuild with `mac/build.sh https://YOUR-WEBSITE/#chat`.
+
 ## 7. Optional: your own domain
 
 Buy a domain (about $10–15 a year at Namecheap, Cloudflare or Porkbun). Then, in GitHub **Settings > Pages > Custom domain**, follow GitHub's steps. Afterwards, update the Supabase **Site URL** and `desktop/app-url.json` to the new address.
