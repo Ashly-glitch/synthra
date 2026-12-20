@@ -1,39 +1,60 @@
-# Builds Synthra-windows.exe and puts it on a GitHub Release. (The Mac app is built by mac/build.sh.)
+# Builds and tests Synthra for Windows, then puts Synthra-windows.exe on a GitHub Release.
+# (The Mac app is built by mac/build.sh.)
 # Start it from GitHub: Actions > Build desktop app > Run workflow.
 name: Build desktop app
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version number, e.g. 1.0.0"
+        description: "Version number, e.g. 1.1.0"
         required: true
-        default: "1.0.0"
+        default: "1.1.0"
+      publish:
+        description: "Publish it for everyone if all tests pass"
+        type: boolean
+        default: true
 permissions:
   contents: write
 jobs:
   build:
-    strategy:
-      matrix:
-        include:
-          - os: windows-latest
-            cmd: dist:win
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: desktop
+        shell: pwsh
+    env:
+      VERSION: ${{ inputs.version }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version: 22
-      - run: npm install
-      - run: npm version ${{ inputs.version }} --no-git-tag-version --allow-same-version
-      - run: npm run ${{ matrix.cmd }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Set up
+        run: |
+          if ($env:VERSION -notmatch '^\d+\.\d+\.\d+$') { throw 'The version must look like 1.1.0' }
+          npm install --no-audit --no-fund
+          if ($LASTEXITCODE) { exit 1 }
+          npm version $env:VERSION --no-git-tag-version --allow-same-version
+      - name: Test the app
+        run: npm test
+        timeout-minutes: 4
+      - name: Build the installer
+        run: npm run dist:win
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ inputs.version }}
-          name: Synthra ${{ inputs.version }}
-          files: |
-            desktop/dist/Synthra-windows.exe
+      - name: Install it and open it
+        run: ./install-test.ps1
+        timeout-minutes: 5
+      - name: Show results
+        if: always()
+        run: |
+          foreach ($f in 'test-results.txt', 'install-results.txt') { if (Test-Path $f) { $t = (Get-Content $f -Raw) -replace '%', '%25' -replace "`r", '' -replace "`n", '%0A'; "::notice title=$f::$t" } }
+          foreach ($f in 'bar.jpg', 'chat.jpg', 'screen.jpg') { if (Test-Path $f) { "::notice title=$f::" + [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\$f")) } }
+      - name: Publish
+        if: ${{ inputs.publish }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$env:VERSION" dist/Synthra-windows.exe --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "Synthra $env:VERSION" --notes "Synthra for Windows. Download Synthra-windows.exe and open it." --latest
