@@ -9,7 +9,7 @@ window.SYNTHRA_CONFIG = {
 
   // Your GitHub username and repository name, e.g. 'synthra-dev/synthra'.
   // The Windows download comes from this repository's Releases.
-  GITHUB_REPO: 'YOUR-GITHUB-NAME/synthra',
+  GITHUB_REPO: 'Ashly-glitch/synthra',
 
   // The Mac installer, served by this website itself (mac/build.sh puts it there).
   MAC_DOWNLOAD: 'downloads/Synthra-mac.dmg'

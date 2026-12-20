@@ -473,7 +473,7 @@
       </div>
       <div class="feat">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
-        <h3>Its own browser</h3><p>In the Mac app, browse beside your chat and ask Synthra about the page you're on.</p>
+        <h3>Its own browser</h3><p>In the Mac and Windows apps, browse beside your chat and ask Synthra about the page you're on.</p>
       </div>
     </div>
   </div>
@@ -783,7 +783,7 @@
   const OPTS = [
     { k: 'web', name: 'Use in your browser', sub: 'Chat now, no download needed' },
     { k: 'mac', name: 'Synthra for Mac', sub: 'Desktop app, macOS 13 or newer' },
-    { k: 'windows', name: 'Synthra for Windows', sub: 'Desktop app (.exe)' },
+    { k: 'windows', name: 'Synthra for Windows', sub: 'Desktop app, Windows 10 or newer' },
     { k: 'ios', name: 'Synthra for iPhone', sub: 'App Store' }
   ];
   const ua = navigator.userAgent;
@@ -1087,7 +1087,7 @@
   $('run').addEventListener('click', e => { if (e.target === $('run')) closeRun(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && $('run').classList.contains('open')) closeRun(); });
 
-  // The Mac app's built-in browser: open it, and receive the page someone wants to ask about
+  // The desktop app's built-in browser: open it, and receive the page someone wants to ask about
   const bridge = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.synthraBrowser;
   if (bridge) { $('browser-btn').hidden = false; $('browser-btn').addEventListener('click', () => bridge.postMessage('toggle')); }
   function renderAttach() {
