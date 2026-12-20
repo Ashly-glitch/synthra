@@ -1,0 +1,39 @@
+# Builds Synthra-windows.exe and puts it on a GitHub Release. (The Mac app is built by mac/build.sh.)
+# Start it from GitHub: Actions > Build desktop app > Run workflow.
+name: Build desktop app
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version number, e.g. 1.0.0"
+        required: true
+        default: "1.0.0"
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            cmd: dist:win
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm version ${{ inputs.version }} --no-git-tag-version --allow-same-version
+      - run: npm run ${{ matrix.cmd }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.version }}
+          name: Synthra ${{ inputs.version }}
+          files: |
+            desktop/dist/Synthra-windows.exe
