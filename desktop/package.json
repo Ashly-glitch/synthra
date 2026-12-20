@@ -1,0 +1,39 @@
+{
+  "name": "synthra",
+  "productName": "Synthra",
+  "version": "1.0.0",
+  "description": "Synthra for Windows",
+  "main": "main.js",
+  "author": "Synthra",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "app.synthra.desktop",
+    "productName": "Synthra",
+    "files": [
+      "main.js",
+      "app-url.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "artifactName": "Synthra-windows.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Synthra"
+    }
+  }
+}
