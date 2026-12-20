@@ -16,7 +16,7 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $s = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
 $b = New-Object System.Drawing.Bitmap $s.Width, $s.Height
 [System.Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $b.Size)
-$small = New-Object System.Drawing.Bitmap $b, 800, ([int](800 * $s.Height / $s.Width))
+$small = New-Object System.Drawing.Bitmap $b, 640, ([int](640 * $s.Height / $s.Width))
 $small.Save("$PWD\screen.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg)
 Get-Process Synthra | Stop-Process -Force
 Start-Sleep 2

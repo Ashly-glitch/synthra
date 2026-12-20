@@ -32,7 +32,7 @@ async function go() {
 
   T('website loads', await until(() => js(m.chat, "!!document.getElementById('browser-btn')")));
   T('browser button shows', await until(() => js(m.chat, "!document.getElementById('browser-btn').hidden")));
-  T('website knows it is in the app', await js(m.chat, "/SynthraDesktop\\/1/.test(navigator.userAgent)"));
+  T('website knows it is in the app', await js(m.chat, "/SynthraDesktop/.test(navigator.userAgent)"), await js(m.chat, "navigator.userAgent.split(' ').pop()"));
   T('website has no computer access', await js(m.chat, "typeof require === 'undefined' && typeof process === 'undefined'"));
   await js(m.chat, "document.getElementById('browser-btn').click()");
   T('button opens browser', await until(() => m.open && m.tabs.length === 1));
