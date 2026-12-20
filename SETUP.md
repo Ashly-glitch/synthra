@@ -68,7 +68,7 @@ update public.profiles set plan = 'owner' where email = 'you@example.com';
 
 **Windows:**
 1. On GitHub, open your repository's **Actions** tab, and turn on workflows if it asks.
-2. Click **Build desktop app**, then **Run workflow**, keep version `1.0.0`, and run it.
+2. Click **Build desktop app**, then **Run workflow**, type a new version number, such as `1.1.1`, and run it. GitHub tests the app on Windows first, and only publishes it if every test passes.
 3. When it finishes, **Releases** has `Synthra-windows.exe`, and the website's Windows button works.
 
 The apps aren't signed by Apple or Microsoft. The first time, Mac users have to allow Synthra in **System Settings > Privacy & Security > Open Anyway**, and Windows users click **More info > Run anyway**. The install window on the website explains this. An Apple Developer account ($99 a year, 18+ or a parent) removes the Mac step.
@@ -76,7 +76,7 @@ The apps aren't signed by Apple or Microsoft. The first time, Mac users have to 
 ### Synthra Code and the built-in browser
 
 - **Synthra Code** needs one extra database step: run `supabase/code-mode.sql` in the Supabase SQL Editor, then deploy the new `supabase/functions/chat/index.ts`. Do both before uploading the new website. Until the SQL is run, the website hides the Synthra Code button.
-- **The browser** is only in the Mac app (`mac/Browser.swift`), version 1.1.0 and newer. Rebuild with `mac/build.sh https://YOUR-WEBSITE/#chat`.
+- **The browser** is in the Mac app (`mac/Browser.swift`, rebuild with `mac/build.sh https://YOUR-WEBSITE/#chat`) and the Windows app (`desktop/`), version 1.1.0 and newer.
 
 ## 7. Optional: your own domain
 
