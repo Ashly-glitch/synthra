@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'"><title>Browser</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;background:#090913;color:#e9e6ff;font:13px "Segoe UI",system-ui;overflow:hidden;user-select:none;padding-left:6px}
+#grip{position:fixed;left:0;top:0;bottom:0;width:6px;cursor:ew-resize;background:#15132a;touch-action:none}
+#grip:hover{background:#3a3466}
+#tabs{height:40px;display:flex;align-items:end;gap:4px;padding:0 8px}
+.tab{display:flex;align-items:center;height:32px;min-width:0;flex:0 1 180px;border-radius:8px;background:rgba(255,255,255,.04);color:#9a96b8}
+.tab.on{background:rgba(255,255,255,.13);color:#fff}
+.tab .name{flex:1;min-width:0;height:100%;text-align:left;padding:0 2px 0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tools{height:44px;display:flex;align-items:center;gap:4px;padding:0 8px}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:7px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid #a99bff;outline-offset:-1px}
+.ic{flex:none;width:28px;height:28px;display:grid;place-items:center}
+.tab .ic{width:24px;height:24px;margin-right:4px}
+.ic:hover:not(:disabled){background:rgba(255,255,255,.1)}
+button:disabled{opacity:.35;cursor:default}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tab svg{width:12px;height:12px}
+#address{flex:1;min-width:0;height:30px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:#15152a;color:#fff;font:inherit;padding:0 10px;user-select:text}
+#address::placeholder{color:#8e8aab}
+#ask{flex:none;height:30px;padding:0 12px;background:#e6e1ff;color:#0b0920;font-weight:600}
+#line{position:fixed;top:82px;left:6px;right:0;height:2px;background:#a99bff;display:none;animation:p 1s infinite alternate}
+@keyframes p{from{opacity:.25}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#line{animation:none}}
+#note{position:fixed;inset:84px 0 0 6px;display:grid;place-items:center;text-align:center;white-space:pre-line;color:#9a96b8;font-size:14px;padding:30px}
+</style>
+<div id="grip"></div><div id="tabs"></div>
+<form id="tools">
+<button class="ic" type="button" data-do="back" aria-label="Back" title="Back"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+<button class="ic" type="button" data-do="forward" aria-label="Forward" title="Forward"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+<button class="ic" type="button" data-do="reload" aria-label="Reload" title="Reload"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3"/></svg></button>
+<input id="address" aria-label="Address" placeholder="Search or enter a website" spellcheck="false" autocomplete="off">
+<button id="ask" type="button" data-do="ask" title="Share this page with Synthra and ask about it">Ask Synthra</button>
+<button class="ic" type="button" data-do="close" aria-label="Close browser" title="Close browser"><svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+</form>
+<div id="note"></div><div id="line"></div><script src="bar.js"></script></html>
