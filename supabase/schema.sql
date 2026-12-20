@@ -46,6 +46,8 @@ create table if not exists public.chats (
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
+-- Which AI the chat belongs to: normal Synthra or Synthra Code.
+alter table public.chats add column if not exists mode text not null default 'chat' check (mode in ('chat', 'code'));
 create index if not exists chats_user_created on public.chats (user_id, created_at desc);
 
 create table if not exists public.messages (
