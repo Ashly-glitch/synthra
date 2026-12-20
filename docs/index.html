@@ -223,6 +223,33 @@
   }
 
 
+  /* ===== Synthra Code, code blocks, browser ===== */
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--edge); border-radius: 12px; background: rgba(255,255,255,.02); }
+  .modes[hidden] { display: none; }
+  .modes button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13.5px; min-height: 40px; border-radius: 9px; cursor: pointer; }
+  .modes button[aria-pressed="true"] { background: var(--glass-2); color: var(--text); }
+  .app.code { --glow: #5ff0b8; --glow-2: #6fe3ff; }
+  .app.code .pill2 { border-color: rgba(95,240,184,.35); }
+  .app.code .box textarea { font-family: ui-monospace, Menlo, monospace; font-size: 15px; }
+  .top .ib.wide { width: auto; padding: 0 12px; font: inherit; font-size: 13px; }
+  .top .ib[hidden] { display: none; }
+  .cb { border: 1px solid var(--edge); border-radius: 12px; overflow: hidden; margin: 8px 0; background: rgba(0,0,0,.4); white-space: normal; }
+  .cbh { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 14px; border-bottom: 1px solid var(--edge); font-size: 12.5px; color: var(--dim); }
+  .cbh span { flex: 1; }
+  .cbh button { background: none; border: 0; color: var(--muted); font: inherit; font-size: 12.5px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+  .cbh button:hover { color: var(--text); background: var(--glass); }
+  .cbh button[data-run] { color: var(--glow); }
+  .m .body .cb pre { margin: 0; border: 0; border-radius: 0; background: none; }
+  .m .body a { color: var(--glow-2); text-decoration: underline; text-underline-offset: 2px; }
+  .pagechip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin-top: 8px; padding: 7px 12px; border: 1px solid var(--edge); border-radius: 10px; background: var(--glass); font-size: 13px; color: var(--muted); }
+  .pagechip b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .attach { max-width: 760px; margin: 0 auto 8px; }
+  .attach[hidden] { display: none; }
+  .attach button { background: none; border: 0; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 6px; }
+  .sheet.run { max-width: 960px; padding: 20px; }
+  .sheet.run h3 { font-size: 17px; margin: 8px 50px 18px 4px; }
+  .sheet.run iframe { display: block; width: 100%; height: min(68vh, 640px); border: 1px solid var(--edge); border-radius: 12px; background: #fff; }
+
   /* Install screen (drag into Applications) */
   .sheet.inst { max-width: 560px; text-align: center; }
   .sheet.inst h3 { font-size: 24px; margin-top: 4px; }
@@ -262,6 +289,7 @@
   .auth-err.good { color: var(--glow-2); }
   .linkbtn { display: block; margin: 12px auto 0; background: none; border: 0; color: var(--glow); font: inherit; font-size: 13.5px; cursor: pointer; padding: 8px; }
   .adv { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; flex-shrink: 0; }
+  .adv[hidden] { display: none; }
   .adv input { width: 16px; height: 16px; accent-color: #a99bff; }
   .navlink { background: none; border: 0; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; padding: 10px 4px; }
   .navlink:hover { color: var(--text); }
@@ -352,6 +380,18 @@
       <path d="M36.5 28.5q3-4.2 6 0" fill="none" stroke="#6fe3ff" stroke-width="2.4" stroke-linecap="round"/>
       <path d="M18 22.5h6" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" stroke-linecap="round"/>
     </symbol>
+    <!-- Synthra Code: the same ghost with a mint glow and </> eyes -->
+    <linearGradient id="gc" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".7" stop-color="#c6f7e4"/>
+      <stop offset="1" stop-color="#5ff0b8" stop-opacity=".35"/>
+    </linearGradient>
+    <symbol id="ghost-code" viewBox="0 0 64 64">
+      <path d="M32 4C19.3 4 10 13.8 10 26.5V56c0 1.6 1.8 2.5 3.1 1.6l4.4-3.1c.7-.5 1.6-.5 2.3 0l4.5 3.2c.7.5 1.6.5 2.3 0l4.1-2.9c.8-.5 1.8-.5 2.6 0l4.1 2.9c.7.5 1.6.5 2.3 0l4.5-3.2c.7-.5 1.6-.5 2.3 0l4.4 3.1c1.3.9 3.1 0 3.1-1.6V26.5C54 13.8 44.7 4 32 4z" fill="url(#gc)"/>
+      <rect x="15" y="19" width="34" height="15" rx="7.5" fill="#0a1f1a"/>
+      <rect x="15" y="19" width="34" height="15" rx="7.5" fill="none" stroke="#5ff0b8" stroke-opacity=".5" stroke-width=".8"/>
+      <path d="M25.5 23l-4 3.5 4 3.5M38.5 23l4 3.5-4 3.5M33.6 22.8l-3.2 7.4" fill="none" stroke="#5ff0b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
   </defs>
 </svg>
 
@@ -424,16 +464,16 @@
         <h3>Deep explanations</h3><p>Complex topics broken down step by step, at exactly your level.</p>
       </div>
       <div class="feat">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
-        <h3>Live streaming replies</h3><p>Answers appear as they're written, so you can start reading at once.</p>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg></div>
+        <h3>Synthra Code</h3><p>A second Synthra made for coding. Copy its code in one click, or preview web pages and games in the chat.</p>
       </div>
       <div class="feat">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
         <h3>Private by design</h3><p>Your chats are yours. No clutter, no noise, just you and Synthra.</p>
       </div>
       <div class="feat">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
-        <h3>Works everywhere</h3><p>Runs in your browser on phone, tablet or desktop. Nothing to install.</p>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+        <h3>Its own browser</h3><p>In the Mac app, browse beside your chat and ask Synthra about the page you're on.</p>
       </div>
     </div>
   </div>
@@ -538,6 +578,10 @@
 <div class="app" id="app" role="region" aria-label="Synthra chat">
   <aside class="side" id="side">
     <a href="#" class="logo" data-site><svg><use href="#ghost"/></svg>Synthra</a>
+    <div class="modes" id="modes" role="group" aria-label="Choose an AI">
+      <button type="button" data-mode="chat">Synthra</button>
+      <button type="button" data-mode="code">Synthra Code</button>
+    </div>
     <button class="btn btn-primary" id="new-chat" type="button">+ New chat</button>
     <div class="chats" id="chat-list"></div>
     <div class="meter" id="meter"></div>
@@ -549,17 +593,28 @@
       <button class="ib menu" id="menu-btn" type="button" aria-label="Show chats">&#9776;</button>
       <h4 id="chat-title">New chat</h4>
       <label class="adv" id="adv-wrap" hidden title="Use Synthra's most powerful model"><input type="checkbox" id="adv"> Advanced</label>
+      <button class="ib wide" id="browser-btn" type="button" hidden>Browser</button>
       <span class="pill2" id="plan-pill">Free plan</span>
     </div>
     <div class="msgs" id="msgs"><div class="inner" id="inner"></div></div>
     <button class="btn btn-ghost jump" id="jump" type="button">&darr; Jump to latest</button>
     <div class="composer2">
+      <div class="attach" id="attach" hidden></div>
       <form class="box" id="chat-form">
         <textarea id="chat-input" rows="1" placeholder="Ask Synthra anything…" aria-label="Message Synthra"></textarea>
         <button class="go" id="send" type="submit" aria-label="Send"></button>
       </form>
       <div class="fine" id="fine">Synthra can make mistakes. Check important info.</div>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="run" role="dialog" aria-modal="true" aria-labelledby="run-title">
+  <div class="sheet run">
+    <button class="x" id="run-close" type="button" aria-label="Close">&times;</button>
+    <h3 id="run-title">Preview</h3>
+    <!-- Sandboxed: previewed code can't see your account, chats or login. -->
+    <iframe id="run-frame" title="Code preview" sandbox="allow-scripts allow-modals allow-pointer-lock" referrerpolicy="no-referrer"></iframe>
   </div>
 </div>
 
@@ -825,15 +880,54 @@
   const SEND_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#0a0a18" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
   const STOP_ICON = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="#0a0a18"/></svg>';
   const SUGG = ['Explain black holes like I\'m 12', 'Write a short poem about the stars', 'Give me 5 ideas for a science project', 'Help me plan a study schedule'];
+  const CODE_SUGG = ['Make a snake game I can play', 'Build a web page for my pet', 'Teach me Python from the start', 'Find the bug in my code'];
+  // Two AIs: "chat" is Synthra, "code" is Synthra Code. Each has its own list of chats.
+  let mode = 'chat', codeReady = true, page = null;
+  try { if (localStorage.getItem('synthra-mode') === 'code') mode = 'code'; } catch (e) {}
+  const isCode = () => mode === 'code' && codeReady;
+  const aiName = () => isCode() ? 'Synthra Code' : 'Synthra';
+  const ghostId = () => isCode() ? '#ghost-code' : '#ghost';
   let chats = [], cur = null, usage = { chats: 0, msgs: 0 }, busy = false, ctrl = null, stick = true, warn = '', limitMsg = '';
 
+  const link = (u, label) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+  function inline(t) {   // everything outside code blocks
+    return t.split(/(`[^`\n]+`)/).map((part, i) => {
+      if (i % 2) return '<code>' + esc(part.slice(1, -1)) + '</code>';
+      let h = esc(part);
+      h = h.replace(/^#{1,6} +(.+)$/gm, '<b>$1</b>');
+      h = h.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|https?:\/\/(?:(?!&(?:quot|#39|lt|gt);)[^\s<])+/g, (m, label, u) => {
+        if (u) return link(u, label);
+        const end = m.match(/[.,;:!?)\]*_]*$/)[0];
+        return link(m.slice(0, m.length - end.length), m.slice(0, m.length - end.length)) + end;
+      });
+      h = h.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+      return h.replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,!?]|$)/g, '$1<i>$2</i>');
+    }).join('');
+  }
+  function codeBlock(lang, code, done) {
+    const run = done && /^(html|svg)$/i.test(lang);
+    return `<div class="cb"><div class="cbh"><span>${esc(lang || 'code')}</span>` + (run ? '<button type="button" data-run>Preview</button>' : '') +
+      '<button type="button" data-copy>Copy</button></div><pre>' + esc(code) + '</pre></div>';
+  }
   function md(t) {
-    let h = esc(t);
-    h = h.replace(/```[\w-]*\n?([\s\S]*?)```/g, (m, c) => '<pre>' + c.replace(/\n$/, '') + '</pre>');
-    h = h.replace(/`([^`\n]+)`/g, '<code>$1</code>');
-    h = h.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
-    h = h.replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,!?]|$)/g, '$1<i>$2</i>');
-    return h;
+    const out = []; let text = [], code = null, lang = '', fence = '';
+    const flush = () => { if (text.length) out.push(inline(text.join('\n'))); text = []; };
+    for (const line of String(t).split('\n')) {
+      const f = line.match(/^\s*(`{3,})([^`]*)$/);
+      if (code === null && f) { flush(); code = []; fence = f[1]; lang = f[2].trim().split(/\s+/)[0]; }
+      else if (code !== null && f && !f[2].trim() && f[1].length >= fence.length) { out.push(codeBlock(lang, code.join('\n'), true)); code = null; }
+      else (code === null ? text : code).push(line);
+    }
+    if (code !== null) out.push(codeBlock(lang, code.join('\n'), false)); else flush();   // still being written
+    return out.join('');
+  }
+  // A shared web page travels inside the message as a <page> block; in the chat it shows as a small label.
+  const PAGE_RE = /\n*<page title="([^"]*)" url="([^"]*)">\n[\s\S]*\n<\/page>\s*$/;
+  const attr = t => String(t || '').replace(/["<>\n]/g, ' ').trim();
+  const pageBlock = p => `\n\n<page title="${attr(p.title).slice(0, 200)}" url="${attr(p.url).slice(0, 500)}">\n${p.text.replace(/<\/?page/gi, '<_page')}\n</page>`;
+  function userHtml(t) {
+    const m = t.match(PAGE_RE);
+    return m ? esc(t.slice(0, m.index)) + `<br><span class="pagechip">Page: <b>${esc(m[1] || m[2])}</b></span>` : esc(t);
   }
   const userCount = c => c ? c.msgs.filter(m => m.role === 'user').length : 0;
   function dayStartIso() { const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); }
@@ -849,14 +943,16 @@
   }
   async function loadChats() {
     if (!sb || !loggedIn()) { chats = []; return; }
-    const { data, error } = await sb.from('chats').select('id, title, updated_at').order('updated_at', { ascending: false }).limit(100);
+    const get = cols => sb.from('chats').select(cols).order('updated_at', { ascending: false }).limit(100);
+    let { data, error } = await get('id, title, mode, updated_at');
+    if (error && error.code === '42703') { codeReady = false; ({ data, error } = await get('id, title, updated_at')); }  // code-mode.sql hasn't been run yet
     if (error) { warn = 'Couldn\'t load your chats. Check your connection and reload.'; return; }
     const keep = new Map(chats.map(c => [c.id, c]));
     chats = (data || []).map(r => Object.assign(keep.get(r.id) || { msgs: null }, r));
   }
   async function openChat(c) {
     if (busy) return;
-    cur = c; app.classList.remove('side-open');
+    cur = c; mode = c.mode === 'code' ? 'code' : 'chat'; app.classList.remove('side-open');
     if (!c.msgs) {
       renderChat(); inner.innerHTML = '<p class="fine">Loading…</p>';
       const { data } = await sb.from('messages').select('role, content').eq('chat_id', c.id).order('id');
@@ -866,8 +962,9 @@
   }
 
   function renderList() {
-    listEl.innerHTML = chats.length ? '<div class="lbl">Your chats</div>' : '';
-    chats.forEach(c => {
+    const mine = chats.filter(c => (c.mode === 'code') === isCode());
+    listEl.innerHTML = mine.length ? `<div class="lbl">Your ${aiName()} chats</div>` : '';
+    mine.forEach(c => {
       const b = document.createElement('button');
       b.type = 'button'; b.textContent = c.title || 'New chat';
       if (cur && c.id === cur.id) b.className = 'on';
@@ -889,10 +986,10 @@
   function bubble(role, text) {
     const m = document.createElement('div');
     m.className = 'm ' + (role === 'user' ? 'you' : 'ai');
-    m.innerHTML = role === 'user' ? '<div class="av you">You</div>' : '<div class="av ai"><svg><use href="#ghost"/></svg></div>';
+    m.innerHTML = role === 'user' ? '<div class="av you">You</div>' : '<div class="av ai"><svg><use href="' + ghostId() + '"/></svg></div>';
     const body = document.createElement('div');
     body.className = 'body';
-    if (role === 'user') body.textContent = text; else body.innerHTML = md(text);
+    if (role === 'user') body.innerHTML = userHtml(text); else body.innerHTML = md(text);
     m.appendChild(body);
     inner.appendChild(m);
     return body;
@@ -925,15 +1022,19 @@
   }
   function renderChat() {
     inner.innerHTML = '';
+    app.classList.toggle('code', isCode());
+    $('modes').hidden = !codeReady;
+    document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === (isCode() ? 'code' : 'chat'))));
+    renderAttach();
     $('chat-title').textContent = cur && cur.msgs && cur.msgs.length ? cur.title : 'New chat';
     $('adv-wrap').hidden = !(plan() === 'pro_plus' || plan() === 'owner');
     if (!cur || !cur.msgs || !cur.msgs.length) {
       const e = document.createElement('div');
       e.className = 'empty';
-      e.innerHTML = '<div class="ghost-wrap"><div class="orbit"></div><svg class="ghost"><use href="#ghost"/></svg></div><h3></h3><p>Ask Synthra anything.</p><div class="sugg"></div>';
-      e.querySelector('h3').textContent = profile && profile.first_name ? `Hi ${profile.first_name}, what can I help with?` : 'What can I help with?';
+      e.innerHTML = '<div class="ghost-wrap"><div class="orbit"></div><svg class="ghost"><use href="' + ghostId() + '"/></svg></div><h3></h3><p>' + (isCode() ? 'Synthra Code writes, fixes and explains code.' : 'Ask Synthra anything.') + '</p><div class="sugg"></div>';
+      e.querySelector('h3').textContent = profile && profile.first_name ? `Hi ${profile.first_name}, what ${isCode() ? 'are we building' : 'can I help with'}?` : isCode() ? 'What are we building?' : 'What can I help with?';
       const g = e.querySelector('.sugg');
-      SUGG.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => send(t); g.appendChild(b); });
+      (isCode() ? CODE_SUGG : SUGG).forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => send(t); g.appendChild(b); });
       inner.appendChild(e);
     } else {
       cur.msgs.forEach(m => bubble(m.role, m.content));
@@ -941,16 +1042,16 @@
     const blocked = !busy && limitCard();
     if (blocked) { const sg = inner.querySelector('.sugg'); if (sg) sg.remove(); }
     input.disabled = !!blocked;
-    input.placeholder = blocked ? 'Limit reached' : 'Ask Synthra anything…';
+    input.placeholder = blocked ? 'Limit reached' : isCode() ? 'Ask for code, or paste yours…' : 'Ask Synthra anything…';
     setSend();
-    fine.textContent = warn || 'Synthra can make mistakes. Check important info.';
+    fine.textContent = warn || aiName() + (isCode() ? ' can make mistakes. Test code before you rely on it.' : ' can make mistakes. Check important info.');
     fine.classList.toggle('warn', !!warn);
   }
   function renderAll() { renderChat(); renderList(); renderMeter(); stick = true; toBottom(); }
   function setSend() {
     sendBtn.innerHTML = busy ? STOP_ICON : SEND_ICON;
     sendBtn.setAttribute('aria-label', busy ? 'Stop' : 'Send');
-    sendBtn.disabled = !busy && (input.disabled || !input.value.trim());
+    sendBtn.disabled = !busy && (input.disabled || !(input.value.trim() || page));
   }
   function toBottom() { msgsEl.scrollTop = msgsEl.scrollHeight; jump.style.display = 'none'; }
   function follow() { if (stick) toBottom(); else jump.style.display = 'inline-flex'; }
@@ -965,17 +1066,60 @@
     if (busy) return;
     cur = null; limitMsg = ''; renderAll(); app.classList.remove('side-open'); if (!input.disabled) input.focus();
   }
+  function setMode(m) {
+    if (busy || (m === 'code' && !codeReady)) return;
+    mode = m; try { localStorage.setItem('synthra-mode', m); } catch (e) {}
+    newChat();
+  }
+  document.querySelectorAll('#modes button').forEach(b => b.addEventListener('click', () => { if ((b.dataset.mode === 'code') !== isCode()) setMode(b.dataset.mode); }));
+
+  // Code blocks: copy, and preview web pages in a sandbox
+  inner.addEventListener('click', async e => {
+    const b = e.target.closest('[data-copy], [data-run]');
+    if (!b) return;
+    const code = b.closest('.cb').querySelector('pre').textContent;
+    if (b.hasAttribute('data-run')) { $('run-frame').srcdoc = code; $('run').classList.add('open'); $('run-close').focus(); return; }
+    try { await navigator.clipboard.writeText(code); b.textContent = 'Copied'; } catch (err) { b.textContent = 'Couldn\'t copy'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+  });
+  const closeRun = () => { $('run').classList.remove('open'); $('run-frame').srcdoc = ''; };   // also stops the previewed code
+  $('run-close').addEventListener('click', closeRun);
+  $('run').addEventListener('click', e => { if (e.target === $('run')) closeRun(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && $('run').classList.contains('open')) closeRun(); });
+
+  // The Mac app's built-in browser: open it, and receive the page someone wants to ask about
+  const bridge = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.synthraBrowser;
+  if (bridge) { $('browser-btn').hidden = false; $('browser-btn').addEventListener('click', () => bridge.postMessage('toggle')); }
+  function renderAttach() {
+    const a = $('attach'); a.hidden = !page; a.innerHTML = '';
+    if (!page) return;
+    a.innerHTML = '<span class="pagechip">Page: <b></b><button type="button" aria-label="Remove page">&times;</button></span>';
+    a.querySelector('b').textContent = page.title || page.url;
+    a.querySelector('button').onclick = () => { page = null; renderAttach(); setSend(); };
+  }
+  window.synthraAttachPage = p => {
+    if (!loggedIn() || !app.classList.contains('open')) return 'login';
+    if (input.disabled) return 'limit';
+    page = { title: String(p.title || ''), url: String(p.url || ''), text: String(p.text || '').slice(0, 12000) };
+    renderAttach(); setSend(); input.focus();
+    return 'ok';
+  };
+
   async function send(text) {
     text = (text || '').trim();
-    if (busy || !text) return;
+    if (busy || !(text || page)) return;
+    const typed = text, sentPage = page;
+    if (page) text = (text || 'Summarize this page.') + pageBlock(page);
+    if (text.length > 24000) { warn = 'That message is too long. Try sending a smaller part.'; fine.textContent = warn; fine.classList.add('warn'); return; }
     if (!sb) { warn = 'Synthra isn\'t connected to its server yet (see SETUP.md).'; return renderChat(); }
     const { data: { session: s } } = await sb.auth.getSession();
     if (!s) { openAuth('login', true); return; }
     if (blockedKind()) return renderAll();
     const fresh = !cur || !cur.msgs || !cur.msgs.length;
-    if (!cur) cur = { id: null, title: text.length > 48 ? text.slice(0, 46) + '…' : text, msgs: [] };
+    const name = typed || 'Summarize this page.';
+    if (!cur) cur = { id: null, mode: isCode() ? 'code' : 'chat', title: name.length > 48 ? name.slice(0, 46) + '…' : name, msgs: [] };
     cur.msgs.push({ role: 'user', content: text });
-    input.value = ''; autosize();
+    input.value = ''; page = null; autosize();
     busy = true; warn = ''; renderChat(); renderMeter();
     stick = true; toBottom();
     const body = bubble('ai', '');
@@ -987,7 +1131,7 @@
       const res = await fetch(FN_URL, {
         method: 'POST', signal: ctrl.signal,
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token, apikey: CFG.SUPABASE_ANON_KEY },
-        body: JSON.stringify({ chat_id: cur.id, message: text, tz: new Date().getTimezoneOffset(), advanced: $('adv').checked })
+        body: JSON.stringify({ chat_id: cur.id, message: text, tz: new Date().getTimezoneOffset(), advanced: $('adv').checked, mode: cur.mode })
       });
       if (!res.ok) {
         let j = {}; try { j = await res.json(); } catch (e) {}
@@ -1013,7 +1157,7 @@
     busy = false; ctrl = null;
     if (answer.trim()) cur.msgs.push({ role: 'ai', content: answer });
     if (!ok) {   // nothing was saved: undo and put the text back
-      cur.msgs.pop(); input.value = text; autosize();
+      cur.msgs.pop(); input.value = typed; page = sentPage; autosize();
       if (fresh && !cur.id) cur = null;
     } else {
       usage.msgs++; if (fresh) usage.chats++;
@@ -1202,7 +1346,7 @@
       if (event === 'PASSWORD_RECOVERY') { openAuth('newpass', true); return; }
       if (event === 'SIGNED_IN' && ready) setTimeout(afterSignIn, 0);
       if (event === 'SIGNED_OUT') {
-        profile = null; chats = []; cur = null; usage = { chats: 0, msgs: 0 }; updateNav();
+        profile = null; chats = []; cur = null; page = null; usage = { chats: 0, msgs: 0 }; updateNav();
         if (location.hash === '#chat') history.replaceState(null, '', location.pathname + location.search);
         route(); scrollTo(0, 0);
       }
