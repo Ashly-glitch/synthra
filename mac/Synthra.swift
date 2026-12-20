@@ -3,6 +3,7 @@
 // Otherwise it opens the copy of the website that's built into the app.
 import Cocoa
 import WebKit
+import UniformTypeIdentifiers
 
 final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, NSWindowDelegate, NSSplitViewDelegate {
     var window: NSWindow!
@@ -205,6 +206,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
         let a = NSAlert(); a.messageText = message; a.addButton(withTitle: "OK"); a.addButton(withTitle: "Cancel")
         completionHandler(a.runModal() == .alertFirstButtonReturn)
+    }
+    // The chat's "Add photos" button.
+    func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo,
+                 completionHandler: @escaping ([URL]?) -> Void) {
+        guard frame.isMainFrame, isHome(frame.request.url) else { return completionHandler(nil) }   // only Synthra's own page
+        let p = NSOpenPanel()
+        p.allowsMultipleSelection = parameters.allowsMultipleSelection
+        p.canChooseDirectories = false
+        p.allowedContentTypes = [.image]
+        p.prompt = "Add"; p.message = "Choose photos to show Synthra"
+        p.beginSheetModal(for: window) { completionHandler($0 == .OK ? p.urls : nil) }
     }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { showOffline(error) }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { showOffline(error) }

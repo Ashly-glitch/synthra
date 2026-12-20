@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 URL="${1:-}"
-VERSION="${VERSION:-1.1.0}"
+VERSION="${VERSION:-1.2.0}"
 OUT=dist; APP="$OUT/Synthra.app"; TMP="$(mktemp -d)"
 rm -rf "$OUT"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
